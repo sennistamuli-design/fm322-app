@@ -12,7 +12,6 @@
   html, body { margin: 0; height: 100%; background: #f0eeea; font-family: system-ui, sans-serif; }
   iframe { border: 0; width: 100%; height: 100vh; height: 100dvh; display: block; }
   #msg { max-width: 340px; margin: 30vh auto 0; padding: 0 16px; color: #33453a; text-align: center; line-height: 1.4; }
-  #live { position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 10; background: #4b6954; color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 14px; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.25); opacity: .92; }
 </style>
 </head>
 <body>
@@ -24,7 +23,7 @@
   const ST = 'fm322_dash';
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('id')) {
-    localStorage.setItem(ST, JSON.stringify({ id: h.get('id'), k: h.get('k') || '', live: h.get('live') || '' }));
+    localStorage.setItem(ST, JSON.stringify({ id: h.get('id'), k: h.get('k') || '' }));
     history.replaceState(null, '', location.pathname);
   }
   const cfg = JSON.parse(localStorage.getItem(ST) || 'null');
@@ -33,13 +32,6 @@
     fr.title = document.title;
     fr.src = 'https://script.google.com/macros/s/' + cfg.id + '/exec' + (cfg.k ? '?k=' + encodeURIComponent(cfg.k) : '');
     document.body.appendChild(fr);
-    // Pulsante verso l'app vendite di Adriano: l'indirizzo arriva solo dal link di installazione.
-    if (/^https:\/\/[^\s"'<>]+$/.test(cfg.live || '')) {
-      const a = document.createElement('a');
-      a.id = 'live'; a.href = cfg.live; a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = 'Ventas en vivo';
-      document.body.appendChild(a);
-    }
   } else {
     document.getElementById('msg').hidden = false;
   }
