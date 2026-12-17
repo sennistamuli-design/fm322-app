@@ -1,7 +1,7 @@
 {
   "id": "./?app=fm322-dashboard",
-  "name": "FM322 Dashboard",
-  "short_name": "FM322 Dash",
+  "name": "FM322",
+  "short_name": "FM322",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
