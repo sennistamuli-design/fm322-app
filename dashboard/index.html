@@ -7,6 +7,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FM322">
 <title>FM322</title>
 <style>
   html, body { margin: 0; height: 100%; background: #FFFFFF; font-family: system-ui, sans-serif; }
@@ -23,11 +27,19 @@
   // y se guarda solo en este dispositivo. Para cambiarla: abrir un nuevo enlace de instalación.
   const ST = 'fm322_dash';
   const h = new URLSearchParams(location.hash.slice(1));
+  // iPhone/iPad: la app de la pantalla de inicio no comparte el almacenamiento de Safari,
+  // así que la configuración tiene que quedarse en el "#" de la dirección que se guarda.
+  // Por eso en iOS se deja el "#" y se quita el manifest (con él iOS abriría start_url sin "#").
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (h.get('id')) {
     localStorage.setItem(ST, JSON.stringify({ id: h.get('id'), k: h.get('k') || '' }));
-    history.replaceState(null, '', location.pathname);
+    if (!IOS) history.replaceState(null, '', location.pathname);
   }
   const cfg = JSON.parse(localStorage.getItem(ST) || 'null');
+  if (IOS) {
+    const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
+    if (cfg && !h.get('id')) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
+  }
   if (cfg && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
     const fr = document.createElement('iframe');
     fr.title = document.title;
