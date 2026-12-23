@@ -34,7 +34,7 @@
   if (h.get('id')) {
     // En iOS el icono guarda la dirección antigua en el "#": si ya se cambió por la nueva, vale la nueva.
     const g = JSON.parse(localStorage.getItem(ST) || 'null');
-    const n = g && g.antes === h.get('id') ? { id: g.id, k: h.get('k') || '', antes: g.antes } : { id: h.get('id'), k: h.get('k') || '' };
+    const n = g && g.antes && (g.antes === h.get('id') || g.id === h.get('id')) ? { id: g.id, k: h.get('k') || '', antes: g.antes } : { id: h.get('id'), k: h.get('k') || '' };
     localStorage.setItem(ST, JSON.stringify(n));
     if (!IOS) history.replaceState(null, '', location.pathname);
   }
