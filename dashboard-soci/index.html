@@ -32,13 +32,16 @@
   // Por eso en iOS se deja el "#" y se quita el manifest (con él iOS abriría start_url sin "#").
   const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (h.get('id')) {
-    localStorage.setItem(ST, JSON.stringify({ id: h.get('id'), k: h.get('k') || '' }));
+    // En iOS el icono guarda la dirección antigua en el "#": si ya se cambió por la nueva, vale la nueva.
+    const g = JSON.parse(localStorage.getItem(ST) || 'null');
+    const n = g && g.antes === h.get('id') ? { id: g.id, k: h.get('k') || '', antes: g.antes } : { id: h.get('id'), k: h.get('k') || '' };
+    localStorage.setItem(ST, JSON.stringify(n));
     if (!IOS) history.replaceState(null, '', location.pathname);
   }
   const cfg = JSON.parse(localStorage.getItem(ST) || 'null');
   if (IOS) {
     const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
-    if (cfg && !h.get('id')) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
+    if (cfg && h.get('id') !== cfg.id) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
   }
   if (cfg && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
     const fr = document.createElement('iframe');
@@ -48,6 +51,19 @@
   } else {
     document.getElementById('msg').hidden = false;
   }
+  // Cambio de programa: la dirección antigua avisa de la nueva y se guarda en este dispositivo para la próxima vez.
+  // Solo se acepta la dirección cuya huella SHA-256 es esta; la dirección no se escribe aquí.
+  const NUEVO_SHA256 = '0cf1949bcf901c6153747f78eb11ee51dacd979ad50b40228a63343700695795';
+  addEventListener('message', async e => {
+    const id = e.data && e.data.fm322_id;
+    if (!cfg || typeof id !== 'string' || id === cfg.id || !/^[A-Za-z0-9_-]{20,200}$/.test(id)) return;
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(id));
+    if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== NUEVO_SHA256) return;
+    cfg.antes = cfg.id;
+    cfg.id = id;
+    localStorage.setItem(ST, JSON.stringify(cfg));
+    if (IOS) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
+  });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
