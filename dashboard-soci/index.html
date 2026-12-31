@@ -20,6 +20,7 @@
 </style>
 </head>
 <body>
+<script src="../voz.js"></script>
 <div id="msg" hidden>Abre el enlace de instalación que te hemos enviado.<br>Apri il link di installazione che ti abbiamo inviato.</div>
 <script>
   // Este archivo es público y no contiene ni el enlace de la dashboard ni claves.
@@ -48,6 +49,7 @@
     fr.title = document.title;
     fr.src = 'https://script.google.com/macros/s/' + cfg.id + '/exec' + (cfg.k ? '?k=' + encodeURIComponent(cfg.k) : '');
     document.body.appendChild(fr);
+    if (window.fm322VozApp) fm322VozApp();
   } else {
     document.getElementById('msg').hidden = false;
   }
