@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Voz</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { box-sizing: border-box; height: 100dvh; display: flex; flex-direction: column; gap: 16px; padding: 24px 20px max(20px, env(safe-area-inset-bottom)); background: #FFFFFF; color: #333333; font: 17px/1.5 Montserrat, system-ui, sans-serif; }
+  #t { flex: 1; overflow-y: auto; white-space: pre-wrap; } #t em { font-style: normal; color: #66706B; }
+  .o { display: flex; gap: 4px; justify-content: center; height: 40px; align-items: center; } .o i { width: 4px; height: 32px; border-radius: 2px; background: #2F5E4E; transform: scaleY(.2); animation: a 1.1s ease-in-out infinite; }
+  @keyframes a { 50% { transform: scaleY(1); } } @media (prefers-reduced-motion: reduce) { .o i { animation: none; } }
+  .b { display: flex; gap: 10px; } button { flex: 1; font: inherit; font-weight: 500; padding: 12px; border-radius: 12px; border: 1px solid #D5E0DB; background: #fff; color: inherit; cursor: pointer; } #si { background: #2F5E4E; border-color: #2F5E4E; color: #fff; } button:focus-visible { outline: 2px solid #333333; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="t" aria-live="polite"><em>Escuchando…</em></div>
+<div class="o" aria-hidden="true"></div>
+<div class="b"><button id="no" type="button">Cancelar</button><button id="si" type="button">Usar el texto</button></div>
+<script src="../voz.js"></script>
+<script>
+  const h = new URLSearchParams(location.hash.slice(1)), o = h.get('o') || '', t = document.getElementById('t'); let f = '', q = '', v = null;
+  for (let i = 0; i < 24; i++) { const b = document.createElement('i'); b.style.animationDelay = -(i * 37 % 110) / 100 + 's'; document.querySelector('.o').append(b); }
+  const di = m => { if (window.opener && VOZ_ORIGEN.test(o)) window.opener.postMessage(m, o); };
+  const pinta = () => { t.textContent = f; const e = document.createElement('em'); e.textContent = q ? (f ? ' ' : '') + q : f ? '' : 'Escuchando…'; t.append(e); t.scrollTop = t.scrollHeight; };
+  v = fm322Voz(/^[a-z]{2}-[A-Z]{2}$/.test(h.get('l')) ? h.get('l') : 'it-IT', (a, b) => { f = (f + ' ' + a).trim(); q = b; pinta(); }, x => { document.querySelector('.o').hidden = true; if (f) return; t.textContent = x === 'permiso' ? 'Micrófono sin permiso en el navegador' : 'Voz no disponible en este navegador'; });
+  document.getElementById('si').onclick = () => { v.para(); di({ fm322_voz: 'vale', f: (f + ' ' + q).trim() }); close(); };
+  document.getElementById('no').onclick = () => { v.para(); close(); };
+</script>
+</body>
+</html>
