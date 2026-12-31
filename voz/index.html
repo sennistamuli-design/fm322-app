@@ -24,8 +24,11 @@
   for (let i = 0; i < 24; i++) { const b = document.createElement('i'); b.style.animationDelay = -(i * 37 % 110) / 100 + 's'; document.querySelector('.o').append(b); }
   const di = m => { if (window.opener && VOZ_ORIGEN.test(o)) window.opener.postMessage(m, o); };
   const pinta = () => { t.textContent = f; const e = document.createElement('em'); e.textContent = q ? (f ? ' ' : '') + q : f ? '' : 'Escuchando…'; t.append(e); t.scrollTop = t.scrollHeight; };
-  v = fm322Voz(/^[a-z]{2}-[A-Z]{2}$/.test(h.get('l')) ? h.get('l') : 'it-IT', (a, b) => { f = (f + ' ' + a).trim(); q = b; pinta(); }, x => { document.querySelector('.o').hidden = true; if (f) return; t.textContent = x === 'permiso' ? 'Micrófono sin permiso en el navegador' : 'Voz no disponible en este navegador'; });
-  document.getElementById('si').onclick = () => { v.para(); di({ fm322_voz: 'vale', f: (f + ' ' + q).trim() }); close(); };
+  const falla = x => { document.querySelector('.o').hidden = true; if (f) return; t.textContent = x === 'permiso' ? 'Micrófono sin permiso en el navegador' : 'Voz no disponible en este navegador'; };
+  const audio = h.get('m') === 'audio' && !!(window.MediaRecorder && navigator.mediaDevices), ondas = [...document.querySelectorAll('.o i')], alto = ondas.map(() => 0);
+  if (audio) { ondas.forEach(b => { b.style.animation = 'none'; }); v = fm322Graba((a, m) => { di({ fm322_voz: 'audio', d: a, t: m }); close(); }, n => { di({ fm322_voz: 'nivel', n }); alto.push(n); alto.shift(); ondas.forEach((b, i) => { b.style.transform = 'scaleY(' + (.12 + .88 * alto[i]) + ')'; }); }, falla); }
+  else v = fm322Voz(/^[a-z]{2}-[A-Z]{2}$/.test(h.get('l')) ? h.get('l') : 'it-IT', (a, b) => { f = (f + ' ' + a).trim(); q = b; pinta(); }, falla);
+  document.getElementById('si').onclick = () => { if (audio) return v.fin(); v.para(); di({ fm322_voz: 'vale', f: (f + ' ' + q).trim() }); close(); };
   document.getElementById('no').onclick = () => { v.para(); close(); };
 </script>
 </body>
