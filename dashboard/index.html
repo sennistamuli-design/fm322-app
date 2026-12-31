@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2F5E4E">
-<link rel="manifest" href="manifest.webmanifest">
+<script>
+  // En iPhone/iPad no se pone nunca el manifest: con él el icono abriría start_url, sin la configuración del "#".
+  // Quitarlo después no basta, Safari ya puede haberlo leído.
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!IOS) { const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.webmanifest'; document.head.appendChild(m); }
+</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,10 +22,12 @@
   body { box-sizing: border-box; height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
   iframe { border: 0; width: 100%; height: 100%; display: block; }
   #msg { max-width: 340px; margin: 30vh auto 0; padding: 0 16px; color: #33453a; text-align: center; line-height: 1.4; }
+  #pega { box-sizing: border-box; width: 100%; margin-top: 20px; padding: 12px; border: 1px solid #2F5E4E; border-radius: 10px; font: inherit; font-size: 16px; text-align: center; }
 </style>
 </head>
 <body>
-<div id="msg" hidden>Abre el enlace de instalación que te hemos enviado.<br>Apri il link di installazione che ti abbiamo inviato.</div>
+<div id="msg" hidden>Abre el enlace de instalación que te hemos enviado.<br>Apri il link di installazione che ti abbiamo inviato.
+  <input id="pega" type="text" placeholder="Pega aquí el enlace · Incolla qui il link" aria-label="Enlace de instalación" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
 <script>
   // Este archivo es público y no contiene ni el enlace de la dashboard ni claves.
   // El enlace de instalación lleva la configuración en el "#" (no llega a ningún servidor)
@@ -29,8 +36,7 @@
   const h = new URLSearchParams(location.hash.slice(1));
   // iPhone/iPad: la app de la pantalla de inicio no comparte el almacenamiento de Safari,
   // así que la configuración tiene que quedarse en el "#" de la dirección que se guarda.
-  // Por eso en iOS se deja el "#" y se quita el manifest (con él iOS abriría start_url sin "#").
-  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Por eso en iOS se deja el "#" y no hay manifest (arriba).
   if (h.get('id')) {
     // En iOS el icono guarda la dirección antigua en el "#": si ya se cambió por la nueva, vale la nueva.
     const g = JSON.parse(localStorage.getItem(ST) || 'null');
@@ -40,7 +46,6 @@
   }
   const cfg = JSON.parse(localStorage.getItem(ST) || 'null');
   if (IOS) {
-    const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
     if (cfg && h.get('id') !== cfg.id) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
   }
   if (cfg && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
@@ -50,6 +55,13 @@
     document.body.appendChild(fr);
   } else {
     document.getElementById('msg').hidden = false;
+    // Si el icono se abre sin configuración, se pega el enlace (o el mensaje entero) y queda guardado en la app.
+    document.getElementById('pega').addEventListener('input', e => {
+      const id = /[#&]id=([A-Za-z0-9_-]{20,200})/.exec(e.target.value), k = /&k=([A-Za-z0-9_%-]+)/.exec(e.target.value);
+      if (!id) return;
+      localStorage.setItem(ST, JSON.stringify({ id: id[1], k: k ? decodeURIComponent(k[1]) : '' }));
+      location.reload();
+    });
   }
   // Cambio de programa: la dirección antigua avisa de la nueva y se guarda en este dispositivo para la próxima vez.
   // Solo se acepta la dirección cuya huella SHA-256 es esta; la dirección no se escribe aquí.
