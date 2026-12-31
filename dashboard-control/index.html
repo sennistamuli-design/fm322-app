@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5E4E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FM322 Control">
+<title>FM322 Control</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #FFFFFF; font-family: system-ui, sans-serif; }
+  body { box-sizing: border-box; height: 100vh; height: 100dvh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  #msg { max-width: 340px; margin: 30vh auto 0; padding: 0 16px; color: #33453a; text-align: center; line-height: 1.4; }
+</style>
+</head>
+<body>
+<div id="msg" hidden>Abre el enlace de instalación que te hemos enviado.<br>Apri il link di installazione che ti abbiamo inviato.</div>
+<script>
+  // Este archivo es público y no contiene ni el enlace de la dashboard ni claves.
+  // El enlace de instalación lleva la configuración en el "#" (no llega a ningún servidor)
+  // y se guarda solo en este dispositivo. Para cambiarla: abrir un nuevo enlace de instalación.
+  // Vista de control: usa la misma configuración que «FM322 Soci». Si este dispositivo ya la tiene, no hace falta otro enlace.
+  const ST = 'fm322_dash_control', ST_SOCI = 'fm322_dash_soci';
+  const h = new URLSearchParams(location.hash.slice(1));
+  // iPhone/iPad: la app de la pantalla de inicio no comparte el almacenamiento de Safari,
+  // así que la configuración tiene que quedarse en el "#" de la dirección que se guarda.
+  // Por eso en iOS se deja el "#" y se quita el manifest (con él iOS abriría start_url sin "#").
+  const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (h.get('id')) {
+    localStorage.setItem(ST, JSON.stringify({ id: h.get('id'), k: h.get('k') || '' }));
+    if (!IOS) history.replaceState(null, '', location.pathname);
+  }
+  const cfg = JSON.parse(localStorage.getItem(ST) || localStorage.getItem(ST_SOCI) || 'null');
+  if (IOS) {
+    const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
+    if (cfg && !h.get('id')) history.replaceState(null, '', location.pathname + '#id=' + cfg.id + (cfg.k ? '&k=' + encodeURIComponent(cfg.k) : ''));
+  }
+  if (cfg && cfg.k && /^[A-Za-z0-9_-]+$/.test(cfg.id)) {
+    const fr = document.createElement('iframe');
+    fr.title = document.title;
+    fr.src = 'https://script.google.com/macros/s/' + cfg.id + '/exec?k=' + encodeURIComponent(cfg.k) + '&v=control';
+    document.body.appendChild(fr);
+  } else {
+    document.getElementById('msg').hidden = false;
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
