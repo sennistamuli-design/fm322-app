@@ -60,7 +60,7 @@ function fm322VozApp() {
     const d = e.data && e.data.fm322_voz;
     if (!d || !VOZ_ORIGEN.test(e.origin)) return;
     const di = m => e.source.postMessage(m, e.origin);
-    if (d === 'hola') di({ fm322_voz: 'aqui', graba: !!(window.MediaRecorder && navigator.mediaDevices) });
+    if (d === 'hola') { di({ fm322_voz: 'aqui', graba: !!(window.MediaRecorder && navigator.mediaDevices), abre: !!window.FM322_ABRE }); window.FM322_ABRE = false; }
     else if (d === 'para') { if (v) v.para(); v = null; }
     else if (d === 'fin') { if (v && v.fin) v.fin(); }
     else if (d === 'graba') {

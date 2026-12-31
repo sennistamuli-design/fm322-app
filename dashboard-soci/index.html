@@ -39,6 +39,13 @@
     localStorage.setItem(ST, JSON.stringify(n));
     if (!IOS) history.replaceState(null, '', location.pathname);
   }
+  // Desde el enlace directo, al abrir la chat (Google no da el micrófono a su página): sigue aquí con la chat abierta.
+  // La configuración que trae solo vale si este dispositivo no tiene ya la suya.
+  if (h.get('chat')) {
+    window.FM322_ABRE = true;
+    if (!localStorage.getItem(ST) && h.get('uid')) localStorage.setItem(ST, JSON.stringify({ id: h.get('uid'), k: h.get('uk') || '' }));
+    history.replaceState(null, '', location.pathname);
+  }
   const cfg = JSON.parse(localStorage.getItem(ST) || 'null');
   if (IOS) {
     const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove();
